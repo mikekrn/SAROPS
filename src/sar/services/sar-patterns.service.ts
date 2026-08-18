@@ -86,6 +86,14 @@ export class SarPatternsService {
     return new SarPatternDetailDto(storedPattern);
   }
 
+  async deleteById(id: string): Promise<void> {
+    const deleted = await this.repository.deleteById(id);
+
+    if (!deleted) {
+      throw this.createNotFoundException(id);
+    }
+  }
+
   private async buildCreatedPattern(
     createDto: CreateSarPatternDto,
   ): Promise<SarPattern> {

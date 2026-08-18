@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -40,5 +43,13 @@ export class SarPatternsController {
     @Body() updateDto: UpdateSarPatternDto,
   ): Promise<SarPatternDetailDto> {
     return this.sarPatternsService.updateById(id, updateDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteById(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<void> {
+    return this.sarPatternsService.deleteById(id);
   }
 }

@@ -36,4 +36,8 @@ export class InMemorySarPatternRepository implements SarPatternRepository {
 
     return Promise.resolve(pattern);
   }
+
+  deleteById(id: string): Promise<boolean> {
+    return Promise.resolve(this.patterns.delete(id));
+  }
 }

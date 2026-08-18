@@ -243,4 +243,22 @@ describe('SarPatternsService', () => {
       }),
     ).rejects.toThrow(BadRequestException);
   });
+
+  it('deletes an existing pattern and persists its removal', async (): Promise<void> => {
+    const id = '550e8400-e29b-41d4-a716-446655440004';
+
+    await expect(service.deleteById(id)).resolves.toBeUndefined();
+    await expect(service.findById(id)).rejects.toThrow(NotFoundException);
+
+    const remainingPatterns = await service.findAll();
+
+    expect(remainingPatterns).toHaveLength(3);
+    expect(remainingPatterns.some((pattern) => pattern.id === id)).toBe(false);
+  });
+
+  it('throws NotFoundException when deleting a missing pattern', async (): Promise<void> => {
+    await expect(
+      service.deleteById('550e8400-e29b-41d4-a716-446655440099'),
+    ).rejects.toThrow(NotFoundException);
+  });
 });

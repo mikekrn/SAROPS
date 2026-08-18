@@ -396,4 +396,44 @@ describe('SAR patterns API', () => {
       .send({ name: 'Patrón incompleto' })
       .expect(400);
   });
+
+  it('DELETE /sar/v1/:id removes an existing pattern', async (): Promise<void> => {
+    const createResponse = await request(server)
+      .post('/sar/v1')
+      .send({
+        ...validSectorSearchRequest,
+        name: 'Patrón temporal para eliminar',
+      })
+      .expect(201);
+    const createdPattern =
+      createResponse.body as unknown as CreatedSectorSearchResponse;
+
+    const deleteResponse = await request(server)
+      .delete(`/sar/v1/${createdPattern.id}`)
+      .expect(204);
+
+    expect(deleteResponse.text).toBe('');
+
+    await request(server).get(`/sar/v1/${createdPattern.id}`).expect(404);
+
+    const allResponse = await request(server).get('/sar/v1/all').expect(200);
+    const summaries =
+      allResponse.body as unknown as readonly SarPatternSummaryResponse[];
+
+    expect(summaries.some((summary) => summary.id === createdPattern.id)).toBe(
+      false,
+    );
+
+    await request(server).delete(`/sar/v1/${createdPattern.id}`).expect(404);
+  });
+
+  it('DELETE /sar/v1/:id rejects an invalid UUID', async (): Promise<void> => {
+    await request(server).delete('/sar/v1/not-a-uuid').expect(400);
+  });
+
+  it('DELETE /sar/v1/:id returns 404 for a missing pattern', async (): Promise<void> => {
+    await request(server)
+      .delete('/sar/v1/550e8400-e29b-41d4-a716-446655440099')
+      .expect(404);
+  });
 });
