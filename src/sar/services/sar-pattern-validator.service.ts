@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { SarPatternType } from '../enums/sar-pattern-type.enum';
 import { SarPattern } from '../interfaces/sar-pattern.interface';
 import { TrackPoint } from '../interfaces/track-point.interface';
 
@@ -22,14 +21,11 @@ export class SarPatternValidator {
       );
     }
 
-    const referencePoint =
-      pattern.patternType === SarPatternType.SECTOR_SEARCH
-        ? pattern.parameters.centerPoint
-        : pattern.parameters.initialPoint;
+    const referencePoint = pattern.parameters.initialPoint;
 
     if (!this.pointsAreEqual(referencePoint, firstTrackPoint)) {
       throw new BadRequestException(
-        'The initial or center point must match trackPoints[0]',
+        'The initial point must match trackPoints[0]',
       );
     }
   }

@@ -15,7 +15,7 @@ import { TrackPointDto } from '../track-point.dto';
 export class SectorSearchParametersDto implements SectorSearchParameters {
   @ValidateNested()
   @Type(() => TrackPointDto)
-  readonly centerPoint!: TrackPointDto;
+  readonly initialPoint!: TrackPointDto;
 
   @IsNumber({ allowInfinity: false, allowNaN: false })
   @Min(0)

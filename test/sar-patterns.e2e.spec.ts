@@ -19,7 +19,7 @@ interface SectorSearchDetailResponse {
   readonly patternType: string;
   readonly updatedDate: string;
   readonly parameters: {
-    readonly centerPoint: {
+    readonly initialPoint: {
       readonly sequence: number;
     };
   };
@@ -46,7 +46,7 @@ interface ExpandingSquareDetailResponse extends SarPatternDetailResponse {
 
 interface CreatedSectorSearchResponse extends SarPatternDetailResponse {
   readonly parameters: {
-    readonly centerPoint: {
+    readonly initialPoint: {
       readonly sequence: number;
     };
     readonly radiusNm: number;
@@ -66,7 +66,7 @@ const validSectorSearchRequest = {
   patternType: 'SECTOR_SEARCH',
   description: 'Nuevo patrón radial para una operación SAR.',
   parameters: {
-    centerPoint: {
+    initialPoint: {
       sequence: 0,
       latitude: 19.5,
       longitude: -119.5,
@@ -136,7 +136,7 @@ describe('SAR patterns API', () => {
     expect(body.id).toBe('550e8400-e29b-41d4-a716-446655440002');
     expect(body.patternType).toBe('SECTOR_SEARCH');
     expect(body.updatedDate).toBe('2026-07-10T18:05:00.000Z');
-    expect(body.parameters.centerPoint.sequence).toBe(0);
+    expect(body.parameters.initialPoint.sequence).toBe(0);
     expect(body.trackPoints[0]?.sequence).toBe(0);
   });
 
@@ -301,7 +301,8 @@ describe('SAR patterns API', () => {
       description: validSectorSearchRequest.description,
     });
     expect(body.creationDate).toBe(body.updatedDate);
-    expect(body.parameters.centerPoint.sequence).toBe(0);
+    expect(body.parameters.initialPoint.sequence).toBe(0);
+    expect(body.parameters).not.toHaveProperty('centerPoint');
     expect(body.parameters.radiusNm).toBe(15);
     expect(body.trackPoints[0]?.sequence).toBe(0);
 
@@ -352,6 +353,22 @@ describe('SAR patterns API', () => {
           initialLegLengthNm: 10,
           legSpacingNm: 2.5,
           numberOfLegs: 4,
+        },
+      })
+      .expect(400);
+  });
+
+  it('POST /sar/v1 rejects the former centerPoint property', async (): Promise<void> => {
+    await request(server)
+      .post('/sar/v1')
+      .send({
+        ...validSectorSearchRequest,
+        parameters: {
+          centerPoint: validSectorSearchRequest.parameters.initialPoint,
+          initialCourse: 0,
+          turnDirection: 'LEFT',
+          radiusNm: 15,
+          numberOfSectors: 3,
         },
       })
       .expect(400);

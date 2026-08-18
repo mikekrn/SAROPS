@@ -47,7 +47,7 @@ const createCases = [
     patternType: SarPatternType.SECTOR_SEARCH,
     description: 'Nuevo patrón de búsqueda por sectores.',
     parameters: {
-      centerPoint: sharedTrackPoints[0],
+      initialPoint: sharedTrackPoints[0],
       initialCourse: 0,
       turnDirection: 'LEFT',
       radiusNm: 20,

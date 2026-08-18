@@ -11,7 +11,7 @@ export interface ExpandingSquareParameters {
 }
 
 export interface SectorSearchParameters {
-  readonly centerPoint: TrackPoint;
+  readonly initialPoint: TrackPoint;
   readonly initialCourse: number;
   readonly turnDirection: TurnDirection;
   readonly radiusNm: number;

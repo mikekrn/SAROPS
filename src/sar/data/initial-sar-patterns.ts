@@ -72,7 +72,7 @@ export const INITIAL_SAR_PATTERNS: readonly SarPattern[] = [
     description:
       'Patrón radial empleado cuando la posición probable del objetivo es conocida con precisión.',
     parameters: {
-      centerPoint: {
+      initialPoint: {
         sequence: 0,
         latitude: 19.5,
         longitude: -119.5,
