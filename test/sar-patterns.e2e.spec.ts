@@ -8,6 +8,7 @@ import { configureApp } from '../src/configure-app';
 
 interface SarPatternSummaryResponse {
   readonly id: string;
+  readonly name: string;
   readonly patternType: string;
   readonly updatedDate: string;
   readonly parameters?: unknown;
@@ -76,6 +77,39 @@ const validSectorSearchRequest = {
     turnDirection: 'LEFT',
     radiusNm: 15,
     numberOfSectors: 3,
+  },
+  trackPoints: [
+    {
+      sequence: 0,
+      latitude: 19.5,
+      longitude: -119.5,
+      altitude: 0,
+    },
+    {
+      sequence: 1,
+      latitude: 19.6,
+      longitude: -119.5,
+      altitude: 0,
+    },
+  ],
+} as const;
+
+const validExpandingSquareReplacement = {
+  name: 'Cuadrado expansivo de reemplazo',
+  patternType: 'EXPANDING_SQUARE',
+  description: 'Representación completa que sustituye al patrón anterior.',
+  parameters: {
+    initialPoint: {
+      sequence: 0,
+      latitude: 19.5,
+      longitude: -119.5,
+      altitude: 0,
+    },
+    initialCourse: 45,
+    turnDirection: 'RIGHT',
+    initialLegLengthNm: 12,
+    legSpacingNm: 3,
+    numberOfLegs: 6,
   },
   trackPoints: [
     {
@@ -395,6 +429,97 @@ describe('SAR patterns API', () => {
       .post('/sar/v1')
       .send({ name: 'Patrón incompleto' })
       .expect(400);
+  });
+
+  it('PUT /sar/v1/:id rejects an invalid UUID', async (): Promise<void> => {
+    await request(server)
+      .put('/sar/v1/not-a-uuid')
+      .send(validExpandingSquareReplacement)
+      .expect(400);
+  });
+
+  it('PUT /sar/v1/:id returns 404 for a missing pattern', async (): Promise<void> => {
+    await request(server)
+      .put('/sar/v1/550e8400-e29b-41d4-a716-446655440099')
+      .send(validExpandingSquareReplacement)
+      .expect(404);
+  });
+
+  it('PUT /sar/v1/:id rejects an incomplete representation', async (): Promise<void> => {
+    await request(server)
+      .put('/sar/v1/550e8400-e29b-41d4-a716-446655440002')
+      .send({
+        name: 'Representación incompleta',
+        patternType: 'EXPANDING_SQUARE',
+      })
+      .expect(400);
+  });
+
+  it('PUT /sar/v1/:id rejects server-managed properties', async (): Promise<void> => {
+    await request(server)
+      .put('/sar/v1/550e8400-e29b-41d4-a716-446655440002')
+      .send({
+        ...validExpandingSquareReplacement,
+        id: '550e8400-e29b-41d4-a716-446655440003',
+        creationDate: '2026-08-18T12:00:00.000Z',
+        updatedDate: '2026-08-18T12:00:00.000Z',
+      })
+      .expect(400);
+  });
+
+  it('PUT /sar/v1/:id rejects the former centerPoint property', async (): Promise<void> => {
+    await request(server)
+      .put('/sar/v1/550e8400-e29b-41d4-a716-446655440002')
+      .send({
+        ...validSectorSearchRequest,
+        parameters: {
+          centerPoint: validSectorSearchRequest.parameters.initialPoint,
+          initialCourse: 0,
+          turnDirection: 'LEFT',
+          radiusNm: 15,
+          numberOfSectors: 3,
+        },
+      })
+      .expect(400);
+  });
+
+  it('PUT /sar/v1/:id replaces the complete pattern and its type', async (): Promise<void> => {
+    const id = '550e8400-e29b-41d4-a716-446655440002';
+    const response = await request(server)
+      .put(`/sar/v1/${id}`)
+      .send(validExpandingSquareReplacement)
+      .expect(200);
+    const body = response.body as unknown as ExpandingSquareDetailResponse;
+
+    expect(body).toMatchObject({
+      id,
+      name: validExpandingSquareReplacement.name,
+      patternType: 'EXPANDING_SQUARE',
+      creationDate: '2026-07-10T18:05:00.000Z',
+      description: validExpandingSquareReplacement.description,
+    });
+    expect(Date.parse(body.updatedDate)).toBeGreaterThan(
+      Date.parse(body.creationDate),
+    );
+    expect(body.parameters.initialLegLengthNm).toBe(12);
+    expect(body.parameters).not.toHaveProperty('radiusNm');
+
+    const persistedResponse = await request(server)
+      .get(`/sar/v1/${id}`)
+      .expect(200);
+
+    expect(persistedResponse.body as unknown).toEqual(body);
+
+    const allResponse = await request(server).get('/sar/v1/all').expect(200);
+    const summaries =
+      allResponse.body as unknown as readonly SarPatternSummaryResponse[];
+    const summary = summaries.find((candidate) => candidate.id === id);
+
+    expect(summary).toMatchObject({
+      name: validExpandingSquareReplacement.name,
+      patternType: 'EXPANDING_SQUARE',
+      updatedDate: body.updatedDate,
+    });
   });
 
   it('DELETE /sar/v1/:id removes an existing pattern', async (): Promise<void> => {

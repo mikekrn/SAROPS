@@ -9,8 +9,10 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CreateSarPatternDto } from '../dto/create-sar-pattern.dto';
+import { ReplaceSarPatternDto } from '../dto/replace-sar-pattern.dto';
 import { SarPatternDetailDto } from '../dto/sar-pattern-detail.dto';
 import { SarPatternSummaryDto } from '../dto/sar-pattern-summary.dto';
 import { UpdateSarPatternDto } from '../dto/update-sar-pattern.dto';
@@ -43,6 +45,14 @@ export class SarPatternsController {
     @Body() updateDto: UpdateSarPatternDto,
   ): Promise<SarPatternDetailDto> {
     return this.sarPatternsService.updateById(id, updateDto);
+  }
+
+  @Put(':id')
+  replaceById(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() replaceDto: ReplaceSarPatternDto,
+  ): Promise<SarPatternDetailDto> {
+    return this.sarPatternsService.replaceById(id, replaceDto);
   }
 
   @Delete(':id')

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { CreateSarPatternDto } from '../dto/create-sar-pattern.dto';
+import { ReplaceSarPatternDto } from '../dto/replace-sar-pattern.dto';
 import { SarPatternDetailDto } from '../dto/sar-pattern-detail.dto';
 import { SarPatternSummaryDto } from '../dto/sar-pattern-summary.dto';
 import { UpdateSarPatternDto } from '../dto/update-sar-pattern.dto';
@@ -16,6 +17,12 @@ import { SarPatternRepository } from '../repositories/sar-pattern.repository';
 import { SAR_PATTERN_REPOSITORY } from '../repositories/sar-pattern-repository.token';
 import { SarPatternParametersValidator } from './sar-pattern-parameters-validator.service';
 import { SarPatternValidator } from './sar-pattern-validator.service';
+
+interface SarPatternIdentity {
+  readonly id: string;
+  readonly creationDate: string;
+  readonly updatedDate: string;
+}
 
 @Injectable()
 export class SarPatternsService {
@@ -43,7 +50,15 @@ export class SarPatternsService {
   }
 
   async create(createDto: CreateSarPatternDto): Promise<SarPatternDetailDto> {
-    const pattern = await this.buildCreatedPattern(createDto);
+    const timestamp = new Date().toISOString();
+    const pattern = await this.buildPatternRepresentation(
+      {
+        id: randomUUID(),
+        creationDate: timestamp,
+        updatedDate: timestamp,
+      },
+      createDto,
+    );
 
     this.patternValidator.assertTrackPointsAreConsistent(pattern);
 
@@ -53,6 +68,36 @@ export class SarPatternsService {
       throw new ConflictException(
         `SAR pattern with id "${pattern.id}" already exists`,
       );
+    }
+
+    return new SarPatternDetailDto(storedPattern);
+  }
+
+  async replaceById(
+    id: string,
+    replaceDto: ReplaceSarPatternDto,
+  ): Promise<SarPatternDetailDto> {
+    const existingPattern = await this.repository.findById(id);
+
+    if (existingPattern === null) {
+      throw this.createNotFoundException(id);
+    }
+
+    const replacement = await this.buildPatternRepresentation(
+      {
+        id: existingPattern.id,
+        creationDate: existingPattern.creationDate,
+        updatedDate: new Date().toISOString(),
+      },
+      replaceDto,
+    );
+
+    this.patternValidator.assertTrackPointsAreConsistent(replacement);
+
+    const storedPattern = await this.repository.updateById(id, replacement);
+
+    if (storedPattern === null) {
+      throw this.createNotFoundException(id);
     }
 
     return new SarPatternDetailDto(storedPattern);
@@ -94,24 +139,22 @@ export class SarPatternsService {
     }
   }
 
-  private async buildCreatedPattern(
-    createDto: CreateSarPatternDto,
+  private async buildPatternRepresentation(
+    identity: SarPatternIdentity,
+    inputDto: CreateSarPatternDto,
   ): Promise<SarPattern> {
-    const timestamp = new Date().toISOString();
     const commonProperties = {
-      id: randomUUID(),
-      name: createDto.name,
-      creationDate: timestamp,
-      updatedDate: timestamp,
-      description: createDto.description,
-      trackPoints: createDto.trackPoints,
+      ...identity,
+      name: inputDto.name,
+      description: inputDto.description,
+      trackPoints: inputDto.trackPoints,
     };
 
-    switch (createDto.patternType) {
+    switch (inputDto.patternType) {
       case SarPatternType.EXPANDING_SQUARE: {
         const parameters =
           await this.parametersValidator.validateExpandingSquare(
-            createDto.parameters,
+            inputDto.parameters,
           );
 
         return {
@@ -122,7 +165,7 @@ export class SarPatternsService {
       }
       case SarPatternType.SECTOR_SEARCH: {
         const parameters = await this.parametersValidator.validateSectorSearch(
-          createDto.parameters,
+          inputDto.parameters,
         );
 
         return {
@@ -133,7 +176,7 @@ export class SarPatternsService {
       }
       case SarPatternType.PARALLEL_TRACK: {
         const parameters = await this.parametersValidator.validateParallelTrack(
-          createDto.parameters,
+          inputDto.parameters,
         );
 
         return {
@@ -144,7 +187,7 @@ export class SarPatternsService {
       }
       case SarPatternType.CREEPING_LINE: {
         const parameters = await this.parametersValidator.validateCreepingLine(
-          createDto.parameters,
+          inputDto.parameters,
         );
 
         return {

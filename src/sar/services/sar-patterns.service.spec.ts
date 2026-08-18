@@ -244,6 +244,65 @@ describe('SarPatternsService', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
+  it('replaces a complete pattern and allows changing its type', async (): Promise<void> => {
+    const id = '550e8400-e29b-41d4-a716-446655440002';
+    const original = await service.findById(id);
+    const replacement = await service.replaceById(id, {
+      ...createCases[0],
+      name: 'Cuadrado expansivo de reemplazo',
+    });
+
+    expect(replacement.id).toBe(original.id);
+    expect(replacement.creationDate).toBe(original.creationDate);
+    expect(Date.parse(replacement.updatedDate)).toBeGreaterThan(
+      Date.parse(original.updatedDate),
+    );
+    expect(replacement.patternType).toBe(SarPatternType.EXPANDING_SQUARE);
+    expect(replacement.parameters).toHaveProperty('initialLegLengthNm', 10);
+    expect(replacement.parameters).not.toHaveProperty('radiusNm');
+    await expect(service.findById(id)).resolves.toEqual(replacement);
+  });
+
+  it('rejects an invalid replacement without modifying the existing pattern', async (): Promise<void> => {
+    const id = '550e8400-e29b-41d4-a716-446655440002';
+    const original = await service.findById(id);
+
+    await expect(
+      service.replaceById(id, {
+        ...createCases[1],
+        parameters: createCases[0].parameters,
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    await expect(service.findById(id)).resolves.toEqual(original);
+  });
+
+  it('rejects a replacement whose initial point differs from trackPoints[0]', async (): Promise<void> => {
+    await expect(
+      service.replaceById('550e8400-e29b-41d4-a716-446655440002', {
+        ...createCases[1],
+        parameters: {
+          ...createCases[1].parameters,
+          initialPoint: {
+            sequence: 0,
+            latitude: 20,
+            longitude: -119.5,
+            altitude: 0,
+          },
+        },
+      }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('throws NotFoundException when replacing a missing pattern', async (): Promise<void> => {
+    await expect(
+      service.replaceById(
+        '550e8400-e29b-41d4-a716-446655440099',
+        createCases[0],
+      ),
+    ).rejects.toThrow(NotFoundException);
+  });
+
   it('deletes an existing pattern and persists its removal', async (): Promise<void> => {
     const id = '550e8400-e29b-41d4-a716-446655440004';
 
