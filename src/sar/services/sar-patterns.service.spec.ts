@@ -7,9 +7,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
 import { CreateSarPatternDto } from '../dto/create-sar-pattern.dto';
 import { SarPatternType } from '../enums/sar-pattern-type.enum';
+import { InMemorySarPatternRepository } from '../repositories/in-memory-sar-pattern.repository';
 import { SarPatternRepository } from '../repositories/sar-pattern.repository';
 import { SAR_PATTERN_REPOSITORY } from '../repositories/sar-pattern-repository.token';
-import { SarModule } from '../sar.module';
+import { SarPatternParametersValidator } from './sar-pattern-parameters-validator.service';
+import { SarPatternValidator } from './sar-pattern-validator.service';
 import { SarPatternsService } from './sar-patterns.service';
 
 const sharedTrackPoints = [
@@ -91,7 +93,15 @@ describe('SarPatternsService', () => {
 
   beforeEach(async (): Promise<void> => {
     const module: TestingModule = await Test.createTestingModule({
-      imports: [SarModule],
+      providers: [
+        SarPatternsService,
+        SarPatternParametersValidator,
+        SarPatternValidator,
+        {
+          provide: SAR_PATTERN_REPOSITORY,
+          useClass: InMemorySarPatternRepository,
+        },
+      ],
     }).compile();
 
     service = module.get(SarPatternsService);

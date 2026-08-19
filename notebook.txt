@@ -292,3 +292,47 @@ Te doy un ejemplo de patron del tipo EXPANDING_SQUARE:
     creationDate: string;
     description: string;
  }
+
+
+ A la estructura de los patrones sar
+
+{
+  id: string;
+  name: string;
+  patternType: SarPatternType;
+  creationDate: Date;
+  updatedDate: Date;
+  description: string;
+  parameters: object;
+  trackPoints: TrackPoint[];
+}
+
+hay que agregar dos atributos adicionales:
+
+creator_user: SaropsUser 
+creator_station: SaropsStation
+last_update_user: SaropsUser
+last_update_station: SaropsStation
+
+Tomando en cuenta que 
+
+SaropsUser {
+id: string, // UUID
+name: string,
+role: string
+}
+
+SaropsStation {
+id: string, // UUID
+name: string
+}
+
+La intencion agregar estos atributos (atributos de auditoría) es saber que usuario creo el patron y en que estacion del sistema lo creo (el sistema de llama sarops)
+
+TODO: Que seria mejor en este punto? Agregar a la API la logica de creacion / administracion de usuarios al sistema SAROPS o Agregar autenticacion a la API (La idea es que los usuarios creados se puedan autenticar para el uso de la API)
+
+TODO: Agregar autenticacion a la API tomando en cuenta SaropsUser, SaropsStation para conocer que el usuario y estacion que realizan una operacion (atributos de auditoría) (agregar, modificar, reemplazar o eliminar un patron sar) (obtener el usuario y la estacion desde el contexto autenticado de SAROPS) (Ese contexto debería provenir de un token o de un guard de autenticación para prevenir que cualquier cliente podría atribuir una operación a otro usuario) 
+
+TODO: Agrega un registro de auditoría independiente para tener informacion de que usuario / estacion llevaron acabo operaciones sobre los patrones sar
+
+

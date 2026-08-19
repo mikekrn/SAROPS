@@ -13,17 +13,22 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
+    "seed:sar": "ts-node src/sar/seeds/seed-sar-patterns.ts",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "test": "jest",
+    "test:mongo": "jest --runInBand --config test/jest-mongo.json",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
+    "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.0",
+    "@nestjs/mongoose": "^11.0.4",
     "@nestjs/platform-express": "^11.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "mongoose": "^8.24.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },

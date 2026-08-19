@@ -3,8 +3,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
 import { Server } from 'node:http';
 import request from 'supertest';
-import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
+import { SarPatternsController } from '../src/sar/controllers/sar-patterns.controller';
+import { InMemorySarPatternRepository } from '../src/sar/repositories/in-memory-sar-pattern.repository';
+import { SAR_PATTERN_REPOSITORY } from '../src/sar/repositories/sar-pattern-repository.token';
+import { SarPatternParametersValidator } from '../src/sar/services/sar-pattern-parameters-validator.service';
+import { SarPatternValidator } from '../src/sar/services/sar-pattern-validator.service';
+import { SarPatternsService } from '../src/sar/services/sar-patterns.service';
 
 interface SarPatternSummaryResponse {
   readonly id: string;
@@ -133,7 +138,16 @@ describe('SAR patterns API', () => {
 
   beforeAll(async (): Promise<void> => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+      controllers: [SarPatternsController],
+      providers: [
+        SarPatternsService,
+        SarPatternParametersValidator,
+        SarPatternValidator,
+        {
+          provide: SAR_PATTERN_REPOSITORY,
+          useClass: InMemorySarPatternRepository,
+        },
+      ],
     }).compile();
 
     app = moduleFixture.createNestApplication();
