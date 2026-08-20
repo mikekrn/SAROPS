@@ -327,12 +327,39 @@ id: string, // UUID
 name: string
 }
 
-La intencion agregar estos atributos (atributos de auditoría) es saber que usuario creo el patron y en que estacion del sistema lo creo (el sistema de llama sarops)
+///////////////////////////////////////////////////////////////////////
+Los campos de auditoría de usuario y estación.
+El contexto de autenticación SAROPS.
 
-TODO: Que seria mejor en este punto? Agregar a la API la logica de creacion / administracion de usuarios al sistema SAROPS o Agregar autenticacion a la API (La idea es que los usuarios creados se puedan autenticar para el uso de la API)
+Los campos de auditoría y el contexto de autenticación deben implementarse como una sola funcionalidad: la identidad validada por SAROPS será la única fuente de los datos de auditoría. Los campos de auditoría y el contexto de autenticación deben implementarse como una sola funcionalidad: la identidad validada por SAROPS será la única fuente de los datos de auditoría.
+///////////////////////////////////////////////////////////////////////
 
-TODO: Agregar autenticacion a la API tomando en cuenta SaropsUser, SaropsStation para conocer que el usuario y estacion que realizan una operacion (atributos de auditoría) (agregar, modificar, reemplazar o eliminar un patron sar) (obtener el usuario y la estacion desde el contexto autenticado de SAROPS) (Ese contexto debería provenir de un token o de un guard de autenticación para prevenir que cualquier cliente podría atribuir una operación a otro usuario) 
+///////////////////////////////////////////////////////////////////////
+Después de eliminar el documento ya no existe un lugar donde conservar quién lo eliminó. Si necesitamos esa trazabilidad habrá que implementar posteriormente:
+
+- Una colección independiente de eventos de auditoría; o
+- Eliminación lógica con deletedDate, deletedByUser y deletedByStation.
+
+Recomiendo una colección de eventos si SAROPS necesita una bitácora completa
 
 TODO: Agrega un registro de auditoría independiente para tener informacion de que usuario / estacion llevaron acabo operaciones sobre los patrones sar
+///////////////////////////////////////////////////////////////////////
 
+///////////////////////////////////////////////////////////////////////
+La respuesta detallada incluiría los cuatro campos. Recomiendo mantener /sar/v1/all como resumen básico para no alterar innecesariamente su contrato actual. Si se requiere filtrar o mostrar auditoría en listados, se podrían agregar después.
+///////////////////////////////////////////////////////////////////////
 
+///////////////////////////////////////////////////////////////////////
+La autorización mediante roles o permisos.
+
+Recomiendo no habilitar DELETE para ningún rol hasta que exista una bitácora de eliminación o eliminación lógica. De lo contrario, se perdería la información sobre quién eliminó el recurso.
+///////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////
+Se necesita un servicio de autenticacion SAROPS
+
+Proveedor OAuth2/OpenID Connect
+
+Los refresh tokens no deben enviarse a esta API. El cliente los utilizará exclusivamente con el servicio de autenticación SAROPS para obtener nuevos access tokens.
+Si las estaciones operan con conectividad intermitente, podríamos ampliar la duración a 30 minutos, pero eso aumenta el tiempo durante el cual un token robado o revocado continúa siendo válido.
+////////////////////////////////////////////////

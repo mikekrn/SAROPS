@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+docker/mongodb/data
+docker/mongodb/config
+notebook.txt
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store

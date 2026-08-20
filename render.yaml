@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: sar-patterns-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    initialDeployHook: yarn seed:sar:prod
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false

@@ -2,20 +2,30 @@ import { plainToInstance, Type } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
+  Matches,
   Max,
   Min,
+  ValidateIf,
   validateSync,
 } from 'class-validator';
 
 class EnvironmentVariables {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  readonly MONGO_ROOT_USERNAME!: string;
+  @Matches(/^mongodb(?:\+srv)?:\/\//)
+  readonly MONGODB_URI?: string;
 
+  @ValidateIf((environment: EnvironmentVariables) => !environment.MONGODB_URI)
   @IsString()
   @IsNotEmpty()
-  readonly MONGO_ROOT_PASSWORD!: string;
+  readonly MONGO_ROOT_USERNAME?: string;
+
+  @ValidateIf((environment: EnvironmentVariables) => !environment.MONGODB_URI)
+  @IsString()
+  @IsNotEmpty()
+  readonly MONGO_ROOT_PASSWORD?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -34,6 +44,12 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   readonly MONGO_AUTH_SOURCE: string = 'admin';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  readonly PORT: number = 3000;
 }
 
 export function validateEnvironment(

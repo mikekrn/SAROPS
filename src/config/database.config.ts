@@ -4,6 +4,15 @@ import { MongooseModuleOptions } from '@nestjs/mongoose';
 export function createMongooseOptions(
   configService: ConfigService,
 ): MongooseModuleOptions {
+  const mongodbUri = configService.get<string>('MONGODB_URI');
+
+  if (mongodbUri) {
+    return {
+      uri: mongodbUri,
+      serverSelectionTimeoutMS: 5000,
+    };
+  }
+
   const host = configService.getOrThrow<string>('MONGO_HOST');
   const port = configService.getOrThrow<number>('MONGO_PORT');
 

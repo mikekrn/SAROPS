@@ -14,6 +14,7 @@
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
     "seed:sar": "ts-node src/sar/seeds/seed-sar-patterns.ts",
+    "seed:sar:prod": "node dist/sar/seeds/seed-sar-patterns.js",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "test": "jest",
     "test:mongo": "jest --runInBand --config test/jest-mongo.json",
